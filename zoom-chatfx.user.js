@@ -11,8 +11,15 @@
 // @grant        GM_setValue
 // ==/UserScript==
 
+// Shared core for every ChatFX build (userscript, Chrome extension, desktop app).
+// Edit this file only; run `npm run build` to regenerate the copies.
 (function () {
   'use strict';
+
+  // Guard against running twice on the same page (e.g. the desktop app
+  // re-injecting after an in-app navigation).
+  if (window.__chatfxLoaded) return;
+  window.__chatfxLoaded = true;
 
   const STORAGE_KEY = 'zoom_chatfx_config_v1';
   const DEFAULT_CONFIG = {

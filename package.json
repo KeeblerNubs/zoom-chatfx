@@ -1,0 +1,47 @@
+{
+  "name": "zoom-chatfx",
+  "version": "0.1.0",
+  "description": "Floating chat effects overlay for the Zoom Web App: userscript, Chrome extension and desktop app.",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "desktop/main.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "electron .",
+    "test": "node --test test/core.test.mjs test/extension.test.mjs test/desktop.test.mjs",
+    "dist": "npm run build && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^36.0.0",
+    "electron-builder": "^25.1.8",
+    "playwright-core": "^1.50.0"
+  },
+  "build": {
+    "appId": "dev.zoomchatfx.desktop",
+    "productName": "Zoom ChatFX",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "desktop/icon.png",
+      "category": "Network"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
+  }
+}
