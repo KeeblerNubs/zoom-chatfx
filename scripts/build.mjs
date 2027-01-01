@@ -1,11 +1,12 @@
-// Generates every ChatFX build from the shared core in src/chatfx.js.
+// Generates the Chrome extension and desktop app from the shared core in
+// src/chatfx.js.
 //
-//   zoom-chatfx.user.js   Tampermonkey / Violentmonkey userscript
 //   extension/chatfx.js   Chrome extension content script
 //   desktop/chatfx.js     Desktop app content injected into the Zoom web client
 //
-// The version comes from package.json and is written into the userscript
-// header and the extension manifest.
+// The version comes from package.json and is written into the extension
+// manifest. zoom-chatfx.user.js is not generated: it is maintained by hand
+// (currently v2.3.1) and this script leaves it alone.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -18,21 +19,6 @@ const write = (p, s) => writeFileSync(path.join(root, p), s);
 const pkg = JSON.parse(read('package.json'));
 const core = read('src/chatfx.js');
 
-const userscriptHeader = `// ==UserScript==
-// @name         Zoom ChatFX
-// @namespace    https://github.com/chicksonspeed/zoom-chatfx
-// @version      ${pkg.version}
-// @description  Floating chat effects overlay for the Zoom Web App chat panel.
-// @author       chicksonspeed
-// @match        https://app.zoom.us/wc/*
-// @match        https://*.zoom.us/wc/*
-// @run-at       document-idle
-// @grant        GM_getValue
-// @grant        GM_setValue
-// ==/UserScript==
-`;
-
-write('zoom-chatfx.user.js', `${userscriptHeader}\n${core}`);
 write('extension/chatfx.js', core);
 write('desktop/chatfx.js', core);
 
@@ -41,4 +27,4 @@ const manifest = JSON.parse(read(manifestPath));
 manifest.version = pkg.version;
 write(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
-console.log(`Built ChatFX ${pkg.version}: userscript, extension, desktop`);
+console.log(`Built ChatFX ${pkg.version}: extension, desktop`);
