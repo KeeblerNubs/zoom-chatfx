@@ -126,3 +126,38 @@ test('settings are restored after a page reload', async () => {
     await reloaded.close();
   }
 });
+
+test('yields when the v2.3.1 overlay is already on the page', async () => {
+  const page = await context.newPage();
+  try {
+    await page.goto(MOCK_URL);
+    await page.evaluate(() => {
+      const style = document.createElement('style');
+      style.id = 'zcfx-styles'; // the id the v2.3.1 userscript adds
+      document.head.appendChild(style);
+    });
+    await page.addScriptTag({ content: coreSource });
+    await sleep(200);
+    assert.equal(await page.locator('#chatfx-panel').count(), 0);
+    assert.equal(await page.locator('#chatfx-layer').count(), 0);
+  } finally {
+    await page.close();
+  }
+});
+
+test('removes its overlay when the v2.3.1 overlay appears later', async () => {
+  const page = await openMockPage();
+  try {
+    assert.equal(await page.locator('#chatfx-panel').count(), 1);
+    await page.evaluate(() => {
+      const style = document.createElement('style');
+      style.id = 'zcfx-styles';
+      document.head.appendChild(style);
+    });
+    await page.waitForFunction(() => !document.querySelector('#chatfx-panel'));
+    assert.equal(await page.locator('#chatfx-layer').count(), 0);
+    assert.equal(await page.locator('#chatfx-styles').count(), 0);
+  } finally {
+    await page.close();
+  }
+});

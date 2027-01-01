@@ -8,6 +8,15 @@
   if (window.__chatfxLoaded) return;
   window.__chatfxLoaded = true;
 
+  // Another ChatFX overlay (the v2.3.1 userscript) draws elements with ids
+  // starting "zcfx-". Two overlays on one page fight over the chat, so this
+  // build yields to it. Userscript sandboxes don't share window globals, so
+  // the check uses the DOM, which they do share.
+  function otherOverlayPresent() {
+    return !!document.querySelector('[id^="zcfx-"]');
+  }
+  if (otherOverlayPresent()) return;
+
   const STORAGE_KEY = 'zoom_chatfx_config_v1';
   const DEFAULT_CONFIG = {
     enabled: true,
@@ -493,12 +502,39 @@
     chatObserver.observe(container, { childList: true, subtree: true });
   }
 
+  let shellObserver = null;
+
+  // Remove this build's overlay and stop watching the page, so only the other
+  // overlay runs.
+  function yieldToOtherOverlay() {
+    shellObserver?.disconnect();
+    shellObserver = null;
+    chatObserver?.disconnect();
+    chatObserver = null;
+    activeChatContainer = null;
+    overlayRoot?.remove();
+    overlayRoot = null;
+    fxLayer?.remove();
+    fxLayer = null;
+    statusEl = null;
+    document.getElementById('chatfx-styles')?.remove();
+  }
+
   function init() {
+    if (otherOverlayPresent()) {
+      yieldToOtherOverlay();
+      return;
+    }
+
     createOverlay();
     attachChatObserver(findChatContainer());
 
     // Zoom Web App mounts/unmounts the Chat panel dynamically
-    const shellObserver = new MutationObserver(() => {
+    shellObserver = new MutationObserver(() => {
+      if (otherOverlayPresent()) {
+        yieldToOtherOverlay();
+        return;
+      }
       const found = findChatContainer();
       if (found && found !== activeChatContainer) {
         attachChatObserver(found);
@@ -507,7 +543,8 @@
       }
     });
 
-    shellObserver.observe(document.body, { childList: true, subtree: true });
+    // Watch the whole document: the other overlay adds its styles to <head>.
+    shellObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
 
   init();
