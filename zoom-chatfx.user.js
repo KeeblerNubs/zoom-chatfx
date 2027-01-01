@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         Zoom ChatFX
-// @namespace    https://github.com/chicksonspeed/zoom-chatfx
+// @namespace    https://github.com/KeeblerNubs/zoom-chatfx
 // @version      2.3.1
 // @description  Rich-text ASCII/Unicode chat animations and announcements for the Zoom Web App.
-// @author       chicksonspeed
+// @author       KeeblerNubs
 // @match        https://app.zoom.us/wc/*
 // @match        https://*.zoom.us/wc/*
 // @run-at       document-idle
