@@ -4,7 +4,7 @@ Animated chat messages for the Zoom Web App. Pick an effect from a live preview 
 
 It's a single userscript for Tampermonkey or Violentmonkey. No server, no account, no Zoom API key: it runs in your browser and only ever touches messages you send yourself.
 
-> **Status:** the source code isn't published here yet. This README describes version 2.3.1.
+> **Status:** this repo contains the 0.1.0 core (the chat overlay and trigger words) in three builds: a userscript, a Chrome extension and a desktop app. The feature set described below is version 2.3.1 and isn't in this repo yet.
 
 <p align="center">
   <img src="docs/media/pride-flag.gif" width="420" alt="Live preview of the Pride Flag effect: six rainbow stripes ripple above the caption LOVE IS LOVE">
@@ -42,11 +42,44 @@ It's a single userscript for Tampermonkey or Violentmonkey. No server, no accoun
 
 ## Install
 
+Pick one. All three run the same overlay code.
+
+**Userscript (Tampermonkey / Violentmonkey)**
+
 1. Install [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/) in your browser.
-2. Install `zoom-chatfx.user.js` once it's published in this repo.
-3. Join a meeting in the Zoom Web App (`https://app.zoom.us/wc/…` or `https://<subdomain>.zoom.us/wc/…`) and open the **Chat** panel.
+2. Open `zoom-chatfx.user.js` from this repo and install it.
+
+**Chrome extension (unpacked)**
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and choose the `extension/` folder from this repo.
+
+Chrome and other Chromium browsers (Edge, Brave, Arc) can load it this way. It isn't on the Chrome Web Store.
+
+**Desktop app (Electron)**
+
+1. Run `npm install` once, then `npm start`.
+2. Or build an installer with `npm run dist`. The output goes to `dist/`. The Linux AppImage is the target tested here. macOS and Windows builds are configured but haven't been built or tested.
+
+The desktop app loads the Zoom web client in its own window and adds the overlay to meeting pages. It doesn't require a browser or an extension.
+
+Whichever you use, join a meeting in the Zoom Web App (`https://app.zoom.us/wc/…` or `https://<subdomain>.zoom.us/wc/…`) and open the **Chat** panel.
 
 The ChatFX panel appears on top of the meeting.
+
+## Development
+
+The overlay code lives in one file, `src/chatfx.js`. The other builds are generated from it:
+
+```bash
+npm install
+npm run build   # writes zoom-chatfx.user.js, extension/chatfx.js and desktop/chatfx.js
+npm test        # runs the overlay in Chromium, the unpacked extension, and the Electron app
+```
+
+Edit `src/chatfx.js`, then run `npm run build` and commit the generated files with it. Set the version once in `package.json`; the build copies it into the userscript header and the extension manifest.
+
+`npm test` needs Chromium. Playwright's browser is used if installed (`npx playwright install chromium`), or set `CHATFX_CHROMIUM` to a Chromium binary. The desktop tests need a display, so on headless Linux run `xvfb-run -a npm test`. They serve the Zoom page from a local HTTPS server, so the tests don't touch zoom.us.
 
 ## Usage
 
