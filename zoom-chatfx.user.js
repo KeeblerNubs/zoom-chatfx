@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Zoom ChatFX
 // @namespace    https://github.com/chicksonspeed/zoom-chatfx
-// @version      0.1.0
+// @version      1.0.0
 // @description  Floating chat effects overlay for the Zoom Web App chat panel.
 // @author       chicksonspeed
 // @match        https://app.zoom.us/wc/*

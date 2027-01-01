@@ -1,6 +1,6 @@
 {
   "name": "zoom-chatfx",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Floating chat effects overlay for the Zoom Web App: userscript, Chrome extension and desktop app.",
   "license": "UNLICENSED",
   "private": true,
